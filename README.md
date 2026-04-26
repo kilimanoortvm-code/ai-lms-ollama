@@ -27,7 +27,16 @@ for intelligent responses.
 - Works locally (no internet required after setup)
 - Supports programming and LMS-related queries
 
-
-## 🧠 AI Integration (Ollama)
-
-This project integrates **Ollama**, a local AI runtime, to power the A
+## AI Integration (Ollama)
+This project integrates **Ollama**, a local AI runtime,  power the AI Tutor.
+lama Setup (AI Tutor)
+### Install Ollama
+Download from:
+https://ollama.com/download
+Install it on your system.
+### Start Ollama
+Run:ollama serve
+Download AI Model
+Run:ollama pull llama3.2
+### Test ModeL
+Run:ollama run llama3.2
