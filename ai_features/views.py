@@ -1,56 +1,34 @@
 from django.http import JsonResponse
+import requests
 
 def ai_chat(request):
-    message = request.GET.get('message', '').lower()
+    message = request.GET.get('message', '')
 
+    try:
+        response = requests.post(
+            "http://127.0.0.1:11434/api/generate",
+            json={
+                "model": "llama3.2:latest",
+                "prompt": message,
+                "stream": False
+            },
+            timeout=60   # 👈 important (first run is slow)
+        )
 
-    if "hello" in message or "hi" in message:
-        reply = "Hello! I am your AI Tutor. Ask me anything "
+        print("STATUS:", response.status_code)
+        print("RAW:", response.text)
 
-    elif "what is python" in message or "python" in message:
-        reply = "Python is a programming language used for AI, web development, and more."
+        data = response.json()
 
-    elif "what is django" in message or "django" in message:
-        reply = "Django is a Python framework used to build web applications quickly."
+        reply = data.get("response")
 
-    elif "artificial intelligence" in message or "what is ai" in message:
-        reply = "Artificial Intelligence helps machines think and learn like humans."
+        if not reply or reply.strip() == "":
+            reply = "Model returned empty response"
 
-    elif "machine learning" in message:
-        reply = "Machine Learning is a part of AI where systems learn from data."
+    except requests.exceptions.Timeout:
+        reply = "AI is starting... please wait and try again in a few seconds 😊"
 
-    elif "html" in message:
-        reply = "HTML is used to create the structure of web pages."
-
-    elif "css" in message:
-        reply = "CSS is used to style and design web pages."
-
-    elif "javascript" in message:
-        reply = "JavaScript makes web pages interactive."
-
-    elif "database" in message:
-        reply = "A database stores and manages data efficiently."
-
-    elif "sql" in message:
-        reply = "SQL is used to manage and query data in databases."
-
-    elif "lms" in message:
-        reply = "LMS stands for Learning Management System."
-
-    elif "quiz" in message:
-        reply = "A quiz is used to test knowledge through questions."
-
-    elif "teacher" in message:
-        reply = "A teacher manages courses, notes, and quizzes."
-
-    elif "student" in message:
-        reply = "A student learns courses, downloads notes, and attempts quizzes."
-
-    elif "who developed python" in message:
-        reply = "Python was developed by Guido van Rossum."
-    
-    else:
-        reply = "AI Tutor: I am still learning. Please ask about Python, Django, AI, LMS, HTML, CSS, database, quiz, teacher, or student."
-    
+    except Exception as e:
+        reply = f"Error: {str(e)}"
 
     return JsonResponse({"reply": reply})
